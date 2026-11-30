@@ -17,11 +17,11 @@ function Login() {
     console.log("login data", logindata)
     if (logindata.email === registerdata.email && logindata.password === registerdata.password) {
       console.log(" login successfull")
+      Navigate("/dashboard", { state: logindata })
     }
     else {
       console.log("invalid credentials")
     }
-    Navigate("/dashboard", { state: logindata })
   }
 
   function handleChange(e) {
