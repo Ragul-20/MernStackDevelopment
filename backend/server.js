@@ -1,10 +1,14 @@
 const express = require("express")
 const cors = require("cors")
+
+
 const connectDB = require("./config/db")
 const dotenv = require("dotenv")
 dotenv.config()
 connectDB()
+
 const userRoutes = require("./routes/userRoutes")
+
 const app = express()
 
 app.use(cors())
