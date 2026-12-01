@@ -22,7 +22,8 @@ function Login() {
             }
         }
         catch (error) {
-            console.log(error.response?.data || error.message)
+            console.log("Login Error:", error.response?.data);
+            console.log("Status:", error.response?.status);
         }
     }
 
