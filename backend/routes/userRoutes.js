@@ -1,18 +1,24 @@
-const express = require("express")
+const express = require("express");
 const router = express.Router();
 
-const {registerUser, loginUser, getUsers} = require("../controller/userController")
+const {
+    registerUser,
+    loginUser,
+    getUsers
+} = require("../controller/userController");
 
+const authmiddleware = require("../middleware/authmiddleware");
+const authorizedrole = require("../middleware/rolemiddleware");
 
-router.post("/register",registerUser);
-router.post("/login",loginUser);
-router.get("/getusers",getUsers)
+router.post("/register", registerUser);
 
-router.get("/get", (req, res) => {
-    res.json({ success: true, message: "API working" });
-});
+router.post("/login", loginUser);
+
+router.get(
+    "/getUsers",
+    authmiddleware,
+    authorizedrole("admin"),
+    getUsers
+);
 
 module.exports = router;
-
-
-
