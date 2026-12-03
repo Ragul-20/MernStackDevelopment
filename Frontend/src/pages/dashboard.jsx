@@ -1,34 +1,51 @@
-import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import API from '../components/api'
+import { useEffect, useState } from "react";
+import API from "../components/api";
 
 function Dashboard() {
-  const location = useLocation()
-  const [userdata, setuserdata] = useState(location.state || {})
+  const [userdata, setUserdata] = useState({});
 
-  const checkendpoint = async () => {
-    try {
-      const response = await API.get("/api/users/get");
-      console.log(response.data)
-    } catch (error) {
-      console.log(error.response?.data || error.message)
-    }
-  }
+  useEffect(() => {
+    const getUser = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await API.get("/api/users/getuserdata", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.data.success === true) {
+          setUserdata(response.data.data);
+        }
+
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    getUser();
+  }, []);
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-blue-500">Dashboard</h1>
+      <h1 className="text-3xl font-bold text-blue-500">
+        Dashboard
+      </h1>
 
-      <div>{userdata.email}</div>
-      <div>{userdata.password}</div>
+      <div className="mt-5 p-5">
+        <h2 className="text-xl">
+          Welcome, {userdata.name}
+        </h2>
 
-      <br />
-
-      <button onClick={checkendpoint}>
-        Display data
-      </button>
+        <div>User ID: {userdata._id}</div>
+        <div>Name: {userdata.name}</div>
+        <div>Email: {userdata.email}</div>
+        <div>Age: {userdata.age}</div>
+        <div>Role: {userdata.role}</div>
+      </div>
     </>
-  )
+  );
 }
 
-export default Dashboard
+export default Dashboard;
