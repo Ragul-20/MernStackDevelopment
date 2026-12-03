@@ -44,7 +44,7 @@ return (
                 <input className="border border-gray-300 p-2 rounded-lg" placeholder="Enter your email" required type="email" name="email" onChange={handleChange} />
 
                 <label>Password</label>
-                <input className="border border-gray-300 p-2 rounded-lg" placeholder="Enter Password" required type="password" name="password" onChange={handleChange} />
+                <input className="border border-gray-300 p-2 rounded-lg" placeholder="Enter your Password" required type="password" name="password" onChange={handleChange} />
 
                 <button type="submit" className="bg-green-500 text-white p-2 rounded-lg hover:bg-green-600">Submit</button>
 
