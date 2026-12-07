@@ -1,8 +1,8 @@
-
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
+// Register user
 const registerUser = async (req, res) => {
     try {
         const { name, email, password, age } = req.body;
@@ -34,19 +34,20 @@ const registerUser = async (req, res) => {
 
         await data.save();
 
-        // Generate JWT token
         const token = jwt.sign(
             {
-                id: data._id,
+                id: data._id.toString(),
                 role: data.role
             },
             process.env.JWT_SECRET,
-            { expiresIn: "1d" }
+            {
+                expiresIn: "1d"
+            }
         );
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "Data stored successfully",
+            message: "Registration successful",
             token,
             user: {
                 id: data._id,
@@ -58,18 +59,26 @@ const registerUser = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Registration Error:", error.message);
+
+        return res.status(500).json({
             success: false,
-            message: "Registration failed",
-            error: error.message
+            message: "Registration failed"
         });
     }
 };
 
-
+// Login user
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required"
+            });
+        }
 
         const user = await User.findOne({ email });
 
@@ -94,7 +103,7 @@ const loginUser = async (req, res) => {
 
         const token = jwt.sign(
             {
-                id: user._id,
+                id: user._id.toString(),
                 role: user.role
             },
             process.env.JWT_SECRET,
@@ -103,7 +112,7 @@ const loginUser = async (req, res) => {
             }
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login successful",
             token,
@@ -117,8 +126,16 @@ const loginUser = async (req, res) => {
         });
 
     } catch (error) {
-        next(error)
-        };
-    };
+        console.error("Login Error:", error.message);
 
-module.exports = { registerUser, loginUser };
+        return res.status(500).json({
+            success: false,
+            message: "Login failed"
+        });
+    }
+};
+
+module.exports = {
+    registerUser,
+    loginUser
+};
