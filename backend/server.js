@@ -12,7 +12,7 @@ const ratelimitmiddleware = require("./middleware/ratelimitmiddleware");
 
 const app = express();
 
-const allowedorigin = ["http://localhost:5173"];
+const allowedorigin = ["http://localhost:5173,mern-stack-development-eta.vercel.app"];
 
 const corsOption = {
     origin: function (origin, callback) {
