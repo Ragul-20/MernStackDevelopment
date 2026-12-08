@@ -1,81 +1,87 @@
-
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import API from "../../components/api";
+import { useState } from "react";
 
-function UserDetails() {
-    const [userdata, setUserdata] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+function Details() {
+  const [userdata, setUserdata] = useState([]);
+  const token = localStorage.getItem("token");
 
-    useEffect(() => {
-        const getdata = async () => {
-            try {
-                const token = localStorage.getItem("token");
-
-                const response = await API.get("/api/users/getuser", {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
-
-                if (response.data.success) {
-                    setUserdata(response.data.data);
-                } else {
-                    setError(response.data.message);
-                }
-
-            } catch (error) {
-                console.error("Error fetching users:", error);
-
-                setError(
-                    error.response?.data?.message ||
-                    "Failed to fetch users"
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
+  const getdata = async () => {
+    try {
+      console.log(token);
+      const response = await API.get("/api/users/getusers", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        setUserdata(response.data.data);
+      } else {
+        console.log(response.data.message);
+      }
+    } catch (error) {
+      console.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    getdata();
+  }, []);
+  const handledelete = async (userID) => {
+    try {
+      const response = await API.delete(`/api/user/delete/${userID}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        alert("User deleted");
         getdata();
-    }, []);
-
-    if (loading) {
-        return <h2>Loading users...</h2>;
+      } else {
+        console.log(response.data);
+      }
+    } catch (error) {
+      console.log(error.response.data);
     }
-
-    if (error) {
-        return <h2>{error}</h2>;
-    }
-
-    return (
-        <div>
-            <h1>Admin Dashboard</h1>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>S.No</th>
-                        <th>User ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Age</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {userdata.map((user, index) => (
-                        <tr key={user._id}>
-                            <td>{index + 1}</td>
-                            <td>{user._id}</td>
-                            <td>{user.name}</td>
-                            <td>{user.email}</td>
-                            <td>{user.age}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+  };
+  return (
+    <>
+      {userdata.length>0 ? (
+        <div className="bg-amber-200 h-screen w-full">
+          <h1>Admin Dashboard</h1>
+          <table className="bg-white border-amber-500 m-5 border-2 w-[70%] ">
+            <thead className="border-b-2 bg-gray-200">
+              <tr>
+                <th className="border-r-2 p-2">S.no</th>
+                <th className="border-r-2 p-2">user id</th>
+                <th className="border-r-2 p-2">name</th>
+                <th className="border-r-2 p-2">email</th>
+                <th className="border-r-2 p-2">age</th>
+                <th className=" p-2">Delete</th>
+              </tr>
+            </thead>
+            <tbody>
+              {userdata.map((user, index) => (
+                <tr key={user._id} className="border-b-2">
+                  <td className="border-r-2 pl-3 p-1">{index + 1}</td>
+                  <td className="border-r-2 pl-3 p-1">{user._id}</td>
+                  <td className="border-r-2 pl-3 p-1">{user.name}</td>
+                  <td className="border-r-2 pl-3 p-1">{user.email}</td>
+                  <td className="border-r-2 pl-3 p-1">{user.age}</td>
+                  <td>
+                    <button onClick={() => handledelete(user._id)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-    );
+      ) : (
+        <div>No user data to display</div>
+      )}
+    </>
+  );
 }
 
-export default UserDetails;
+export default Details;

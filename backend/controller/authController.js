@@ -2,7 +2,6 @@ const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-// Register user
 const registerUser = async (req, res) => {
     try {
         const { name, email, password, age } = req.body;
@@ -68,7 +67,6 @@ const registerUser = async (req, res) => {
     }
 };
 
-// Login user
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
