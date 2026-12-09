@@ -13,13 +13,20 @@ const ratelimitmiddleware = require("./middleware/ratelimitmiddleware");
 
 const app = express();
 
-const allowedorigin = [
+// Allowed frontend origins
+const allowedOrigins = [
     "http://localhost:5173",
-    "https://mern-stack-development-eta.vercel.app"
+    "https://mern-stack-development-z9jd.vercel.app"
 ];
 
 app.use(cors({
-    origin: allowedorigin,
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -33,7 +40,7 @@ app.use(async (req, res, next) => {
     } catch (error) {
         console.error("Database connection failed:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Database connection failed"
         });
@@ -47,8 +54,11 @@ app.use("/api/users", userRoutes);
 
 app.use(errorhandling);
 
-const PORT = process.env.PORT || 5001;
+if (require.main === module) {
+    const PORT = process.env.PORT || 5001;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+module.exports = app;
