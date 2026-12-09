@@ -7,9 +7,11 @@ const connectDB = async () => {
     if (!process.env.MONGO_URI) {
         throw new Error("MONGO_URI is missing");
     }
+
     if (mongoose.connection.readyState === 1) {
         return;
     }
+
     if (connectionPromise) {
         return connectionPromise;
     }

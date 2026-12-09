@@ -13,7 +13,6 @@ const ratelimitmiddleware = require("./middleware/ratelimitmiddleware");
 
 const app = express();
 
-// Allowed frontend origins
 const allowedOrigins = [
     "http://localhost:5173",
     "https://mern-stack-development-z9jd.vercel.app"
@@ -61,4 +60,5 @@ if (require.main === module) {
         console.log(`Server running on port ${PORT}`);
     });
 }
+
 module.exports = app;
