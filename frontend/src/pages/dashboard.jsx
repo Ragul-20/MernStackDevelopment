@@ -14,7 +14,7 @@ function Dashboard() {
         let active = true;
         const fetchUser = async () => {
             try {
-                const response = await API.get("/api/users/getUserById");
+               const response = await API.get("/users/getUserById");
                 if (active && response.data.success === true) {
                     setUserdata(response.data.data);
                 }
