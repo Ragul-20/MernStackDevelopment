@@ -16,25 +16,39 @@ const app = express();
 
 app.set("trust proxy", 1);
 
+// Allowed frontend origins
 const allowedOrigins = new Set([
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+
+    // Previous frontend deployment
     "https://mern-stack-development-chi.vercel.app",
-    "https://mern-stack-development-knzge3xgc-raguls-projects-ee1ba161.vercel.app/",
+
+    // Current frontend deployment
+    "https://mern-stack-development-knzge3xgc-raguls-projects-ee1ba161.vercel.app",
+
+    // Additional origins from environment variables
     ...(process.env.CORS_ORIGINS || "")
         .split(",")
         .map(origin => origin.trim().replace(/\/+$/, ""))
         .filter(Boolean),
+
     ...(process.env.CLIENT_URL
         ? [process.env.CLIENT_URL.trim().replace(/\/+$/, "")]
         : [])
 ]);
 
+// Security middleware
 app.use(helmet());
 
+// CORS middleware
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.has(origin.replace(/\/+$/, ""))) {
+        const normalizedOrigin = origin
+            ? origin.replace(/\/+$/, "")
+            : "";
+
+        if (!origin || allowedOrigins.has(normalizedOrigin)) {
             return callback(null, true);
         }
 
@@ -45,10 +59,11 @@ app.use(cors({
     credentials: true
 }));
 
+// Body parsing middleware
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
-// Public root endpoint - does not require MongoDB.
+// Public root endpoint
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
@@ -56,7 +71,6 @@ app.get("/", (req, res) => {
     });
 });
 
-// Health endpoint
 app.get("/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
 
@@ -66,7 +80,6 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Connect to MongoDB before processing API requests.
 app.use("/api", async (req, res, next) => {
     try {
         await connectDB();
@@ -77,6 +90,7 @@ app.use("/api", async (req, res, next) => {
 });
 
 app.use("/api", apiLimiter);
+
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
 
@@ -86,10 +100,7 @@ app.use((req, res) => {
         message: "Route not found"
     });
 });
-
 app.use(errormiddleware);
-
-// Local development only.
 if (require.main === module) {
     const PORT = process.env.PORT || 5001;
 
@@ -97,6 +108,4 @@ if (require.main === module) {
         console.log(`Server running on port ${PORT}`);
     });
 }
-
-// Export Express application for Vercel.
 module.exports = app;
