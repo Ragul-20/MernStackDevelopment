@@ -18,7 +18,7 @@ function Profile() {
 
     const fetchProfilePhoto = async () => {
         try {
-            const photoRes = await API.get("/api/users/get-profile-photo");
+            const photoRes = await API.get("/users/get-profile-photo");
             if (photoRes.data.success === true && photoRes.data.imageUrl) {
                 setPhotoUrl(photoRes.data.imageUrl);
             }
