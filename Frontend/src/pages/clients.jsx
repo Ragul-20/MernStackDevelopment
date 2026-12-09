@@ -1,13 +1,7 @@
-import { useState } from 'react'
-function Clients() {
-  const [count, setCount] = useState(0)
-  return (
-    <>
-    <h1 className="text-3xl font-bold text-blue-500">
-        Clients
-      </h1>
-    </>
-  )
+function Clients(){
+    return(
+        <>
+        </>
+    );
 }
-
 export default Clients

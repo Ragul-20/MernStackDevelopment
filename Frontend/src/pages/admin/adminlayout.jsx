@@ -1,16 +1,19 @@
+import { Link, Outlet } from "react-router-dom";
 
-import { Outlet, Link } from "react-router-dom";
+function Adminlayout() {
+    return (
+        <div>
+            <h1>Admin Panel!</h1>
 
-function AdminLayout() {
-  return (
-    <>
-      <h1>Admin Layout</h1>
-      <Link to="/admin/admindashboard">Dashboard</Link>
-      <Link to="/admin/userdetails">User Details</Link>
-      <Link to="/admin/adminsettings">Settings</Link>
-      <Outlet />
-    </>
-  );
+            <nav>
+                <Link to="/admin/dashboard">Dashboard</Link>
+                <Link to="/admin/userDetails">User Details</Link>
+                <Link to="/admin/settings">Settings</Link>
+            </nav>
+
+            <Outlet />
+        </div>
+    );
 }
 
-export default AdminLayout;
+export default Adminlayout;

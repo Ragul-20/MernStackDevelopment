@@ -1,13 +1,7 @@
-import { useState } from 'react'
-function Projects() {
-  const [count, setCount] = useState(0)
-  return (
-    <>
-    <h1 className="text-3xl font-bold text-blue-500">
-        Projects
-      </h1>
-    </>
-  )
+function Projects(){
+    return(
+        <>
+        </>
+    );
 }
-
-export default Projects
+export default Projects;

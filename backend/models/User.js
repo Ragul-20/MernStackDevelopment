@@ -1,29 +1,36 @@
 const mongoose = require("mongoose");
-const { string, number } = require("zod");
-const { required } = require("zod/v4-mini");
 
 const userSchema = new mongoose.Schema({
-    name:{
-        type:String, required:true , trim:true, minlength:[3,"Name should me less than 3 characters "]
+    name: {
+        type: String,
+        required: true,
+        minlength: [3,"Name must contain atleast 3 char"]
     },
     email:{
-        type:String, required:true, trim:true ,lowercase:true
+        type: String,
+        required: true,
+        lowercase: true,
+        trim: true,
+        unique:true
     },
-    password:{
-        type:String, required:true, minlength:[8,"length of password must be gt than 8 "],trim:true
+    password: {
+        type: String,
+        required:true,
+        minlength: [8,"Password must atleast 8 char"]
     },
-    age:{
-        type:Number, required:true 
+    age: {
+        type: Number,
+        required:true,
+        min:18
     },
     role:{
-        type:String,
-        default:"user"
+        type: String,
+        default: "user"
     },
     profilePhotoKey:{
         type:String,
         default:null
     }
-})  
- 
+})
 
 module.exports = mongoose.model("User", userSchema);
