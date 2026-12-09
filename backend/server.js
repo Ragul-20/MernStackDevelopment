@@ -20,6 +20,7 @@ const allowedOrigins = new Set([
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://mern-stack-development-chi.vercel.app",
+    "https://mern-stack-development-knzge3xgc-raguls-projects-ee1ba161.vercel.app/",
     ...(process.env.CORS_ORIGINS || "")
         .split(",")
         .map(origin => origin.trim().replace(/\/+$/, ""))
