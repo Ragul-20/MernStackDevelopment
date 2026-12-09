@@ -25,7 +25,7 @@ function Login() {
         setLoading(true);
 
         try {
-            const response = await API.post("/api/auth/login", formdata);
+            const response = await API.post("/auth/login", formdata);
             if (response.data.success === true && response.data.token) {
                 setAuthSession(response.data.token, response.data.user);
                 const decoded = jwtDecode(response.data.token);
