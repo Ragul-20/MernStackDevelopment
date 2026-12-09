@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -12,7 +13,10 @@ const ratelimitmiddleware = require("./middleware/ratelimitmiddleware");
 
 const app = express();
 
-const allowedorigin = ["http://localhost:5173,mern-stack-development-eta.vercel.app"];
+const allowedorigin = [
+    "http://localhost:5173",
+    "https://mern-stack-development-eta.vercel.app"
+];
 
 const corsOption = {
     origin: function (origin, callback) {
@@ -22,17 +26,19 @@ const corsOption = {
 
         callback(new Error("Not allowed by CORS"));
     },
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 };
 
 app.use(cors(corsOption));
+
 app.use(express.json());
 
 app.use(ratelimitmiddleware);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+
 app.use(errorhandling);
 
 const startServer = async () => {
