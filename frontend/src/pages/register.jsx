@@ -22,7 +22,7 @@ function Register() {
         setServerError("");
         setLoading(true);
         try {
-            const response = await API.post("/api/auth/register", data);
+            const response = await API.post("/auth/register", data);
 
             if (response.data.success === true) {
                 navigate("/", { replace: true });
