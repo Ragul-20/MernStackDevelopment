@@ -18,21 +18,27 @@ const allowedorigin = [
     "https://mern-stack-development-eta.vercel.app"
 ];
 
-const corsOption = {
-    origin: function (origin, callback) {
-        if (!origin || allowedorigin.includes(origin)) {
-            return callback(null, true);
-        }
-
-        callback(new Error("Not allowed by CORS"));
-    },
+app.use(cors({
+    origin: allowedorigin,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
-};
-
-app.use(cors(corsOption));
+}));
 
 app.use(express.json());
+
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("Database connection failed:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+});
 
 app.use(ratelimitmiddleware);
 
@@ -41,20 +47,8 @@ app.use("/api/users", userRoutes);
 
 app.use(errorhandling);
 
-const startServer = async () => {
-    try {
-        await connectDB();
+const PORT = process.env.PORT || 5001;
 
-        const PORT = process.env.PORT || 5001;
-
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
-    }
-};
-
-startServer();
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
