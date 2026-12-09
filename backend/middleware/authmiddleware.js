@@ -1,55 +1,64 @@
-const jwt = require("jsonwebtoken")
-const User = require("../models/user")
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
+/**
+ * Verify Bearer JWT token and attach authenticated user summary to req.user.
+ */
 const authmiddleware = async (req, res, next) => {
-    try{
-    
-    //auth header
-    const authheader = req.headers.authorization;
+    try {
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "Server authentication configuration error"
+            });
+        }
 
-    //checking header
-    if(!authheader || !authheader.startsWith("Bearer")){
-        return res.status(400).json({
-            success: false,
-            message: "Access denied, Token required"
-        })
-    }
-
-    const token = authheader.split(" ")[1]
-
-    const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET
-    )
-
-    const user = await User.findById(decoded.id).select("_id role")
-
-    if(!user){
-        return res.status(400).json({
-            success: false,
-            message: "User account not found"
-        })
-    }
-
-    req.user = {
-        id: user._id,
-        role: user.role
-    }
-
-    next();
-
-    }catch(error){
-        if(error.name ==="TokenExpiredError" || error.name === "JsonWebTokenError"){
+        const authHeader = req.headers.authorization;
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid or Expired Toked"
-            })
+                message: "Access denied. Token required"
+            });
         }
-        return res.status(500).json({
-            success: false,
-            message: "Authentication failed"
-        })
-    }
-}
 
-module.exports = authmiddleware
+        const token = authHeader.split(" ")[1]?.trim();
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Access denied. Token required"
+            });
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id).select("_id role");
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "User account not found"
+            });
+        }
+
+        req.user = {
+            id: user._id.toString(),
+            role: user.role
+        };
+
+        next();
+    } catch (error) {
+        if (
+            error.name === "TokenExpiredError" ||
+            error.name === "JsonWebTokenError" ||
+            error.name === "NotBeforeError"
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired token"
+            });
+        }
+
+        return next(error);
+    }
+};
+
+module.exports = authmiddleware;
