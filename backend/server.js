@@ -12,7 +12,7 @@ const authRoutes = require("./routes/authRoutes")
 const errormiddleware=require("./middleware/errorhandlingmiddleware")
 const limiter=require("./middleware/ratelimitmiddleware")
 
-const allowedorigins=["http://localhost:5173","https://full-stack-demo-omega.vercel.app"]
+const allowedorigins=["http://localhost:5173"]
 const corsOption={
     origin: function(origin,callback){
         if(!origin){
