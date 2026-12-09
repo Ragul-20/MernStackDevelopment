@@ -36,7 +36,9 @@ const getAllowedOrigins = () => {
     return origins;
 };
 
-const allowedOrigins = getAllowedOrigins();
+const allowedorigins = [
+    "http://localhost:5173","https://mern-stack-development-chi.vercel.app/"
+];
 
 const corsOptions = {
     origin: (origin, callback) => {
