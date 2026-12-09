@@ -1,23 +1,26 @@
+
 import axios from "axios";
 
-const apiUrl = import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.replace(/\/+$/, "")
-    : "";
+const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
 if (!apiUrl) {
-    console.warn("VITE_API_URL is not defined in environment variables.");
+    throw new Error("VITE_API_URL is not configured.");
 }
 
 const API = axios.create({
-    baseURL: apiUrl
+    baseURL: apiUrl,
+    headers: {
+        "Content-Type": "application/json"
+    }
 });
-
 API.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("token");
+
         if (token && !config.headers.Authorization) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+
         return config;
     },
     (error) => Promise.reject(error)
@@ -28,14 +31,19 @@ API.interceptors.response.use(
     (error) => {
         const status = error.response?.status;
         const requestUrl = error.config?.url || "";
+
         const isAuthRequest =
-            requestUrl.includes("/api/auth/login") ||
-            requestUrl.includes("/api/auth/register");
+            requestUrl.includes("/auth/login") ||
+            requestUrl.includes("/auth/register");
 
         if (status === 401 && !isAuthRequest) {
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-            if (window.location.pathname !== "/" && window.location.pathname !== "/register") {
+
+            if (
+                window.location.pathname !== "/" &&
+                window.location.pathname !== "/register"
+            ) {
                 window.location.assign("/");
             }
         }
