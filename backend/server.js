@@ -14,8 +14,7 @@ const ratelimitmiddleware = require("./middleware/ratelimitmiddleware");
 const app = express();
 
 const allowedOrigins = [
-    "http://localhost:5173",
-    "https://mern-stack-development-z9jd.vercel.app"
+    "http://localhost:5173"
 ];
 
 app.use(cors({
