@@ -7,8 +7,16 @@ const helmet = require("helmet");
 const mongoose = require("mongoose");
 
 const connectDB = require("./config/db");
+
+// Routes
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const calendarRoutes = require("./routes/calendarRoutes");
+const clientRoutes = require("./routes/clientRoutes");
+const teamRoutes = require("./routes/teamRoutes");
+
+// Middleware
 const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const apiLimiter = require("./middleware/ratelimitmiddleware");
 
@@ -71,6 +79,7 @@ app.get("/", (req, res) => {
     });
 });
 
+// Health check
 app.get("/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
 
@@ -80,6 +89,7 @@ app.get("/health", (req, res) => {
     });
 });
 
+// Connect to MongoDB before handling API requests
 app.use("/api", async (req, res, next) => {
     try {
         await connectDB();
@@ -89,18 +99,38 @@ app.use("/api", async (req, res, next) => {
     }
 });
 
+// API rate limiter
 app.use("/api", apiLimiter);
 
+// User routes
 app.use("/api/users", userRoutes);
+
+// Authentication routes
 app.use("/api/auth", authRoutes);
 
+// Project routes
+app.use("/api/projects", projectRoutes);
+
+// Calendar routes
+app.use("/api/calendar", calendarRoutes);
+
+// Clients routes
+app.use("/api/clients", clientRoutes);
+
+// Team routes
+app.use("/api/team", teamRoutes);
+
+// 404 handler
 app.use((req, res) => {
     res.status(404).json({
         success: false,
         message: "Route not found"
     });
 });
+
+// Global error handler
 app.use(errormiddleware);
+
 if (require.main === module) {
     const PORT = process.env.PORT || 5001;
 
@@ -108,5 +138,5 @@ if (require.main === module) {
         console.log(`Server running on port ${PORT}`);
     });
 }
-module.exports = app;
 
+module.exports = app;

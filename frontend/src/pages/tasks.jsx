@@ -1,8 +1,14 @@
 
 import { useEffect, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import API from "../components/api";
+import { getStoredUser, performLogout } from "../utils/auth";
 
 function Tasks() {
+    const navigate = useNavigate();
+
+    const [userdata] = useState(() => getStoredUser());
+
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -19,6 +25,20 @@ function Tasks() {
     };
 
     const [formData, setFormData] = useState(initialForm);
+
+    const navigationItems = [
+        { name: "Dashboard", path: "/dashboard", icon: "⌂", end: true },
+        { name: "Projects", path: "/projects", icon: "📁" },
+        { name: "Tasks", path: "/tasks", icon: "✓" },
+        { name: "Calendar", path: "/calendar", icon: "📅" },
+        { name: "Clients", path: "/clients", icon: "👥" },
+        { name: "Team", path: "/team", icon: "🤝" },
+        { name: "Settings", path: "/settings", icon: "⚙" }
+    ];
+
+    const initials = userdata?.name
+        ? userdata.name.charAt(0).toUpperCase()
+        : "U";
 
     const getHeaders = () => ({
         Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -217,216 +237,321 @@ function Tasks() {
     ).length;
 
     return (
-        <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+        <div className="min-h-screen bg-slate-50 text-slate-800 lg:flex">
 
-            {/* Header */}
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                    <h1 className="text-3xl font-bold text-slate-800">
-                        My Tasks
-                    </h1>
-                    <p className="mt-2 text-sm text-slate-500">
-                        Organize your work, track progress and manage your tasks.
-                    </p>
-                </div>
+            {/* LEFT SIDEBAR */}
+            <aside className="z-20 flex w-full flex-col border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
 
-                <button
-                    onClick={openCreateForm}
-                    className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-700"
-                >
-                    + Create New Task
-                </button>
-            </div>
+                {/* Logo */}
+                <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-5">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-xl font-bold text-white shadow-md">
+                        W
+                    </div>
 
-            {/* Error Message */}
-            {error && (
-                <div className="mb-5 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                    <span>{error}</span>
-                    <button
-                        onClick={() => setError("")}
-                        className="ml-3 font-bold"
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
-
-            {/* Statistics */}
-            <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-                <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                        Total Tasks
-                    </p>
-                    <h2 className="mt-3 text-3xl font-bold text-slate-800">
-                        {tasks.length}
-                    </h2>
-                    <p className="mt-2 text-xs text-slate-400">
-                        All your tasks
-                    </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                        Pending
-                    </p>
-                    <h2 className="mt-3 text-3xl font-bold text-amber-600">
-                        {pendingTasks}
-                    </h2>
-                    <p className="mt-2 text-xs text-slate-400">
-                        Waiting to start
-                    </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                        In Progress
-                    </p>
-                    <h2 className="mt-3 text-3xl font-bold text-blue-600">
-                        {inProgressTasks}
-                    </h2>
-                    <p className="mt-2 text-xs text-slate-400">
-                        Currently working
-                    </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                        Completed
-                    </p>
-                    <h2 className="mt-3 text-3xl font-bold text-green-600">
-                        {completedTasks}
-                    </h2>
-                    <p className="mt-2 text-xs text-slate-400">
-                        Successfully completed
-                    </p>
-                </div>
-
-            </div>
-
-            {/* Task List */}
-            <div className="rounded-2xl border border-slate-100 bg-white shadow-sm">
-
-                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-800">
-                            All Tasks
+                        <h2 className="text-lg font-bold text-slate-900">
+                            Workspace
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
-                            Manage and monitor your activities.
+                        <p className="text-xs text-slate-500">
+                            Productivity Center
                         </p>
+                    </div>
+                </div>
+
+                {/* Navigation */}
+                <div className="flex-1 px-4 py-6">
+                    <p className="mb-4 px-3 text-xs font-bold uppercase tracking-widest text-slate-400">
+                        Main Menu
+                    </p>
+
+                    <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
+                        {navigationItems.map((item) => (
+                            <NavLink
+                                key={item.path}
+                                to={item.path}
+                                end={item.end}
+                                className={({ isActive }) =>
+                                    `flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                                        isActive
+                                            ? "bg-indigo-50 text-indigo-700 shadow-sm"
+                                            : "text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
+                                    }`
+                                }
+                            >
+                                <span className="text-lg">
+                                    {item.icon}
+                                </span>
+
+                                {item.name}
+                            </NavLink>
+                        ))}
+                    </nav>
+                </div>
+
+                {/* User Profile - Desktop */}
+                <div className="hidden border-t border-slate-100 p-4 lg:block">
+                    <div className="mb-4 flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+                            {initials}
+                        </div>
+
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-slate-800">
+                                {userdata?.name || "User"}
+                            </p>
+
+                            <p className="text-xs capitalize text-slate-500">
+                                {userdata?.role || "Member"}
+                            </p>
+                        </div>
                     </div>
 
                     <button
-                        onClick={fetchTasks}
-                        disabled={loading}
-                        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                        onClick={() => performLogout(navigate)}
+                        className="w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
                     >
-                        ↻ Refresh
+                        ↪ Logout
                     </button>
                 </div>
 
-                {loading ? (
-                    <div className="p-12 text-center text-slate-500">
-                        Loading tasks...
-                    </div>
-                ) : tasks.length === 0 ? (
-                    <div className="p-12 text-center">
-                        <div className="mb-3 text-5xl">📋</div>
-                        <h3 className="text-lg font-semibold text-slate-700">
-                            No tasks yet
-                        </h3>
-                        <p className="mt-2 text-sm text-slate-500">
-                            Create your first task to get started.
-                        </p>
+                {/* Mobile Logout */}
+                <div className="border-t border-slate-100 p-3 lg:hidden">
+                    <button
+                        onClick={() => performLogout(navigate)}
+                        className="rounded-lg px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+                    >
+                        ↪ Logout
+                    </button>
+                </div>
+            </aside>
+
+            {/* MAIN CONTENT */}
+            <main className="min-w-0 flex-1">
+                <div className="mx-auto max-w-[1600px] p-4 md:p-7">
+
+                    {/* Header */}
+                    <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                        <div>
+                            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600">
+                                Workspace / Tasks
+                            </p>
+
+                            <h1 className="text-3xl font-bold text-slate-900">
+                                My Tasks
+                            </h1>
+
+                            <p className="mt-2 text-sm text-slate-500">
+                                Organize your work, track progress and manage your tasks.
+                            </p>
+                        </div>
+
                         <button
                             onClick={openCreateForm}
-                            className="mt-5 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-700"
                         >
-                            Create Task
+                            + Create New Task
                         </button>
                     </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[850px] text-left">
-                            <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                                <tr>
-                                    <th className="px-6 py-4">Task</th>
-                                    <th className="px-6 py-4">Priority</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">Due Date</th>
-                                    <th className="px-6 py-4 text-center">Actions</th>
-                                </tr>
-                            </thead>
 
-                            <tbody className="divide-y divide-slate-100">
-                                {tasks.map((task) => (
-                                    <tr
-                                        key={task._id}
-                                        className="transition hover:bg-slate-50"
-                                    >
-                                        <td className="px-6 py-5">
-                                            <p className="font-semibold text-slate-800">
-                                                {task.title}
-                                            </p>
-                                            <p className="mt-1 max-w-xs truncate text-sm text-slate-500">
-                                                {task.description || "No description"}
-                                            </p>
-                                        </td>
+                    {/* Error Message */}
+                    {error && (
+                        <div className="mb-5 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <span>{error}</span>
+                            <button
+                                onClick={() => setError("")}
+                                className="ml-3 font-bold"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
 
-                                        <td className="px-6 py-5">
-                                            <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${getPriorityStyle(task.priority)}`}>
-                                                {task.priority}
-                                            </span>
-                                        </td>
+                    {/* Statistics */}
+                    <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-                                        <td className="px-6 py-5">
-                                            <select
-                                                value={task.status}
-                                                onChange={(e) =>
-                                                    handleStatusChange(
-                                                        task,
-                                                        e.target.value
-                                                    )
-                                                }
-                                                className={`rounded-full border-0 px-3 py-2 text-xs font-semibold outline-none ${getStatusStyle(task.status)}`}
-                                            >
-                                                <option value="Pending">Pending</option>
-                                                <option value="In Progress">In Progress</option>
-                                                <option value="Completed">Completed</option>
-                                            </select>
-                                        </td>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <p className="text-sm font-medium text-slate-500">
+                                Total Tasks
+                            </p>
+                            <h2 className="mt-3 text-3xl font-bold text-slate-800">
+                                {loading ? "..." : tasks.length}
+                            </h2>
+                            <p className="mt-2 text-xs text-slate-400">
+                                All your tasks
+                            </p>
+                        </div>
 
-                                        <td className="px-6 py-5 text-sm text-slate-600">
-                                            {task.dueDate
-                                                ? new Date(task.dueDate).toLocaleDateString()
-                                                : "No due date"}
-                                        </td>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <p className="text-sm font-medium text-slate-500">
+                                Pending
+                            </p>
+                            <h2 className="mt-3 text-3xl font-bold text-amber-600">
+                                {loading ? "..." : pendingTasks}
+                            </h2>
+                            <p className="mt-2 text-xs text-slate-400">
+                                Waiting to start
+                            </p>
+                        </div>
 
-                                        <td className="px-6 py-5">
-                                            <div className="flex items-center justify-center gap-3">
-                                                <button
-                                                    onClick={() => openEditForm(task)}
-                                                    className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50"
-                                                >
-                                                    Edit
-                                                </button>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <p className="text-sm font-medium text-slate-500">
+                                In Progress
+                            </p>
+                            <h2 className="mt-3 text-3xl font-bold text-blue-600">
+                                {loading ? "..." : inProgressTasks}
+                            </h2>
+                            <p className="mt-2 text-xs text-slate-400">
+                                Currently working
+                            </p>
+                        </div>
 
-                                                <button
-                                                    onClick={() => handleDelete(task._id)}
-                                                    className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <p className="text-sm font-medium text-slate-500">
+                                Completed
+                            </p>
+                            <h2 className="mt-3 text-3xl font-bold text-green-600">
+                                {loading ? "..." : completedTasks}
+                            </h2>
+                            <p className="mt-2 text-xs text-slate-400">
+                                Successfully completed
+                            </p>
+                        </div>
+
                     </div>
-                )}
-            </div>
+
+                    {/* Task List */}
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+                            <div>
+                                <h2 className="text-lg font-bold text-slate-800">
+                                    All Tasks
+                                </h2>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Manage and monitor your activities.
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={fetchTasks}
+                                disabled={loading}
+                                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                ↻ Refresh
+                            </button>
+                        </div>
+
+                        {loading ? (
+                            <div className="p-12 text-center text-slate-500">
+                                Loading tasks...
+                            </div>
+                        ) : tasks.length === 0 ? (
+                            <div className="p-12 text-center">
+                                <div className="mb-3 text-5xl">📋</div>
+                                <h3 className="text-lg font-semibold text-slate-700">
+                                    No tasks yet
+                                </h3>
+                                <p className="mt-2 text-sm text-slate-500">
+                                    Create your first task to get started.
+                                </p>
+                                <button
+                                    onClick={openCreateForm}
+                                    className="mt-5 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                                >
+                                    Create Task
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[850px] text-left">
+                                    <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                                        <tr>
+                                            <th className="px-6 py-4">Task</th>
+                                            <th className="px-6 py-4">Priority</th>
+                                            <th className="px-6 py-4">Status</th>
+                                            <th className="px-6 py-4">Due Date</th>
+                                            <th className="px-6 py-4 text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody className="divide-y divide-slate-100">
+                                        {tasks.map((task) => (
+                                            <tr
+                                                key={task._id}
+                                                className="transition hover:bg-slate-50"
+                                            >
+                                                <td className="px-6 py-5">
+                                                    <p className="font-semibold text-slate-800">
+                                                        {task.title}
+                                                    </p>
+                                                    <p className="mt-1 max-w-xs truncate text-sm text-slate-500">
+                                                        {task.description || "No description"}
+                                                    </p>
+                                                </td>
+
+                                                <td className="px-6 py-5">
+                                                    <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${getPriorityStyle(task.priority)}`}>
+                                                        {task.priority}
+                                                    </span>
+                                                </td>
+
+                                                <td className="px-6 py-5">
+                                                    <select
+                                                        value={task.status}
+                                                        onChange={(e) =>
+                                                            handleStatusChange(
+                                                                task,
+                                                                e.target.value
+                                                            )
+                                                        }
+                                                        className={`rounded-full border-0 px-3 py-2 text-xs font-semibold outline-none ${getStatusStyle(task.status)}`}
+                                                    >
+                                                        <option value="Pending">Pending</option>
+                                                        <option value="In Progress">In Progress</option>
+                                                        <option value="Completed">Completed</option>
+                                                    </select>
+                                                </td>
+
+                                                <td className="px-6 py-5 text-sm text-slate-600">
+                                                    {task.dueDate
+                                                        ? new Date(task.dueDate).toLocaleDateString()
+                                                        : "No due date"}
+                                                </td>
+
+                                                <td className="px-6 py-5">
+                                                    <div className="flex items-center justify-center gap-3">
+                                                        <button
+                                                            onClick={() => openEditForm(task)}
+                                                            className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50"
+                                                        >
+                                                            Edit
+                                                        </button>
+
+                                                        <button
+                                                            onClick={() => handleDelete(task._id)}
+                                                            className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="mt-12 border-t border-slate-200 pt-6 text-center">
+                        <p className="text-xs text-slate-400">
+                            Workspace · Task Management
+                        </p>
+                    </footer>
+
+                </div>
+            </main>
 
             {/* Create / Edit Modal */}
             {showForm && (
