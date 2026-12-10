@@ -14,7 +14,8 @@ function Dashboard() {
         let active = true;
         const fetchUser = async () => {
             try {
-               const response = await API.get("/users/getUserById");
+                  const response = await API.get("/users/getUserById");
+
                 if (active && response.data.success === true) {
                     setUserdata(response.data.data);
                 }
@@ -36,33 +37,49 @@ function Dashboard() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-gray-100 p-6">
-            <div className="max-w-4xl mx-auto bg-white border p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4 mb-6">
+        <div className="min-h-screen bg-gradient-to-br from-emerald-950 via-teal-900 to-green-950 p-6">
+
+            <div className="max-w-4xl mx-auto bg-white border border-slate-200 p-6 sm:p-8 rounded-2xl shadow-2xl shadow-black/30">
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
+
                     <div>
-                        <h1 className="text-2xl font-semibold">Dashboard</h1>
+                        <span className="inline-block px-4 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold tracking-widest mb-3">
+                            USER DASHBOARD
+                        </span>
+
+                        <h1 className="text-3xl font-bold text-slate-900">
+                            Dashboard
+                        </h1>
+
                         {userdata?.name && (
-                            <p className="text-gray-600">Welcome back, {userdata.name}</p>
+                            <p className="text-slate-500 mt-2">
+                                Welcome back, <span className="font-semibold text-indigo-600">{userdata.name}</span>
+                            </p>
                         )}
                     </div>
-                    <div className="flex items-center gap-3">
+
+                    <div className="flex flex-wrap items-center gap-3">
+
                         <button
                             onClick={() => navigate("/profile")}
-                            className="bg-black text-white px-4 py-2 rounded-3xl cursor-pointer"
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-medium shadow-md shadow-indigo-200 transition cursor-pointer"
                         >
                             My Profile
                         </button>
+
                         {userdata?.role === "admin" && (
                             <button
                                 onClick={() => navigate("/admin/dashboard")}
-                                className="border border-black px-4 py-2 rounded-3xl cursor-pointer"
+                                className="border border-indigo-600 text-indigo-600 hover:bg-indigo-50 px-4 py-2 rounded-xl font-medium transition cursor-pointer"
                             >
                                 Admin Panel
                             </button>
                         )}
+
                         <button
                             onClick={() => performLogout(navigate)}
-                            className="border border-red-600 text-red-600 px-4 py-2 rounded-3xl cursor-pointer"
+                            className="border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-xl font-medium transition cursor-pointer"
                         >
                             Logout
                         </button>
@@ -70,45 +87,96 @@ function Dashboard() {
                 </div>
 
                 {error && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded text-sm mb-4">
+                    <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-5">
                         {error}
                     </div>
                 )}
 
                 {loading ? (
-                    <p className="text-gray-600">Loading your workspace...</p>
+                    <p className="text-slate-500 py-5">Loading your workspace...</p>
                 ) : userdata ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                        <div className="border p-4 bg-gray-50">
-                            <p className="text-sm text-gray-500">Name</p>
-                            <p className="font-medium">{userdata.name}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+
+                        <div className="border border-slate-200 p-5 bg-slate-50 rounded-xl hover:border-indigo-300 transition">
+                            <p className="text-sm text-slate-500 mb-2">Name</p>
+                            <p className="font-semibold text-slate-900">{userdata.name}</p>
                         </div>
-                        <div className="border p-4 bg-gray-50">
-                            <p className="text-sm text-gray-500">Email</p>
-                            <p className="font-medium">{userdata.email}</p>
+
+                        <div className="border border-slate-200 p-5 bg-slate-50 rounded-xl hover:border-indigo-300 transition">
+                            <p className="text-sm text-slate-500 mb-2">Email</p>
+                            <p className="font-semibold text-slate-900 break-all">{userdata.email}</p>
                         </div>
-                        <div className="border p-4 bg-gray-50">
-                            <p className="text-sm text-gray-500">Age</p>
-                            <p className="font-medium">{userdata.age}</p>
+
+                        <div className="border border-slate-200 p-5 bg-slate-50 rounded-xl hover:border-indigo-300 transition">
+                            <p className="text-sm text-slate-500 mb-2">Age</p>
+                            <p className="font-semibold text-slate-900">{userdata.age}</p>
                         </div>
-                        <div className="border p-4 bg-gray-50">
-                            <p className="text-sm text-gray-500">Role</p>
-                            <p className="font-medium capitalize">{userdata.role || "user"}</p>
+
+                        <div className="border border-slate-200 p-5 bg-slate-50 rounded-xl hover:border-indigo-300 transition">
+                            <p className="text-sm text-slate-500 mb-2">Role</p>
+                            <p className="font-semibold text-indigo-600 capitalize">{userdata.role || "user"}</p>
                         </div>
+
                     </div>
                 ) : null}
 
                 <div>
-                    <h2 className="text-lg font-medium mb-3">Quick Navigation</h2>
-                    <div className="flex flex-wrap gap-3">
-                        <Link to="/projects" className="border px-4 py-2 hover:bg-gray-100">Projects</Link>
-                        <Link to="/tasks" className="border px-4 py-2 hover:bg-gray-100">Tasks</Link>
-                        <Link to="/calendar" className="border px-4 py-2 hover:bg-gray-100">Calendar</Link>
-                        <Link to="/clients" className="border px-4 py-2 hover:bg-gray-100">Clients</Link>
-                        <Link to="/team" className="border px-4 py-2 hover:bg-gray-100">Team</Link>
-                        <Link to="/settings" className="border px-4 py-2 hover:bg-gray-100">Settings</Link>
+                    <div className="border-b border-slate-200 pb-3 mb-4">
+                        <h2 className="text-xl font-bold text-slate-900">
+                            Quick Navigation
+                        </h2>
+                        <p className="text-sm text-slate-500 mt-1">
+                            Quickly access your workspace sections
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+                        <Link
+                            to="/projects"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Projects
+                        </Link>
+
+                        <Link
+                            to="/tasks"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Tasks
+                        </Link>
+
+                        <Link
+                            to="/calendar"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Calendar
+                        </Link>
+
+                        <Link
+                            to="/clients"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Clients
+                        </Link>
+
+                        <Link
+                            to="/team"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Team
+                        </Link>
+
+                        <Link
+                            to="/settings"
+                            className="border border-slate-200 bg-slate-50 px-4 py-4 rounded-xl text-center font-medium text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 transition"
+                        >
+                            Settings
+                        </Link>
+
                     </div>
                 </div>
+
             </div>
         </div>
     );

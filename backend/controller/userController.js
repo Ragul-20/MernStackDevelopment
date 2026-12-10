@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const { PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const User = require("../models/User");
+const Task = require("../models/Task");
 const s3 = require("../config/s3");
 const { isS3Configured } = require("../config/s3");
 
@@ -268,6 +269,195 @@ const getProfilePhoto = async (req, res, next) => {
         return next(error);
     }
 };
+const createTask = async (req, res, next) => {
+    try {
+        const { title, description, priority, status, dueDate } = req.body || {};
+
+        if (typeof title !== "string" || !title.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Task title is required"
+            });
+        }
+
+        const task = await Task.create({
+            user: req.user.id,
+            title: title.trim(),
+            description,
+            priority,
+            status,
+            dueDate: dueDate || null
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Task created successfully",
+            data: task
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+// GET ALL TASKS OF LOGGED-IN USER
+const getTasks = async (req, res, next) => {
+    try {
+        const tasks = await Task.find({
+            user: req.user.id
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Tasks fetched successfully",
+            data: tasks
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+// GET SINGLE TASK
+const getTaskById = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
+
+        const task = await Task.findOne({
+            _id: id,
+            user: req.user.id
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Task fetched successfully",
+            data: task
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+// UPDATE TASK
+const updateTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
+
+        const { title, description, priority, status, dueDate } = req.body || {};
+
+        const update = {};
+
+        if (title !== undefined) {
+            if (typeof title !== "string" || !title.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Task title cannot be empty"
+                });
+            }
+            update.title = title.trim();
+        }
+
+        if (description !== undefined) update.description = description;
+        if (priority !== undefined) update.priority = priority;
+        if (status !== undefined) update.status = status;
+        if (dueDate !== undefined) update.dueDate = dueDate || null;
+
+        if (Object.keys(update).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No fields provided for update"
+            });
+        }
+
+        const task = await Task.findOneAndUpdate(
+            {
+                _id: id,
+                user: req.user.id
+            },
+            update,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Task updated successfully",
+            data: task
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+// DELETE TASK
+const deleteTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
+
+        const task = await Task.findOneAndDelete({
+            _id: id,
+            user: req.user.id
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Task deleted successfully"
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
 
 module.exports = {
     getusers,
@@ -275,5 +465,10 @@ module.exports = {
     updateuserprofile,
     updateOwnProfile,
     uploadProfilePhoto,
-    getProfilePhoto
+    getProfilePhoto,
+    createTask,
+    getTasks,
+    getTaskById,
+    updateTask,
+    deleteTask
 };
