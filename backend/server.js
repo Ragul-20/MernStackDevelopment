@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -15,6 +14,7 @@ const projectRoutes = require("./routes/projectRoutes");
 const calendarRoutes = require("./routes/calendarRoutes");
 const clientRoutes = require("./routes/clientRoutes");
 const teamRoutes = require("./routes/teamRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 // Middleware
 const errormiddleware = require("./middleware/errorhandlingmiddleware");
@@ -119,6 +119,9 @@ app.use("/api/clients", clientRoutes);
 
 // Team routes
 app.use("/api/team", teamRoutes);
+
+// Settings routes
+app.use("/api/settings", settingsRoutes);
 
 // 404 handler
 app.use((req, res) => {
